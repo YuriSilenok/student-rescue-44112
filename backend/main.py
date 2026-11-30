@@ -2,9 +2,10 @@ import asyncio
 import logging
 import re
 import time
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from datetime import date, datetime, timedelta
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 import httpx
 from fastapi import FastAPI, HTTPException, Query
@@ -14,13 +15,20 @@ BASE = 'https://eios.kosgos.ru'
 cache = {}
 locks = {}
 limit = asyncio.Semaphore(6)
+MOSCOW = ZoneInfo('Europe/Moscow')
 
 
 @asynccontextmanager
 async def lifespan(app):
     app.state.http = httpx.AsyncClient(base_url=BASE, timeout=25, follow_redirects=True)
-    yield
-    await app.state.http.aclose()
+    refresh_task = asyncio.create_task(daily_refresh(), name='daily-eios-refresh')
+    try:
+        yield
+    finally:
+        refresh_task.cancel()
+        with suppress(asyncio.CancelledError):
+            await refresh_task
+        await app.state.http.aclose()
 
 
 app = FastAPI(title='Студпомощь 44·112', lifespan=lifespan, docs_url=None, redoc_url=None)
@@ -41,6 +49,8 @@ async def upstream(path, params=None, ttl=300):
             if payload.get('state') != 1 or 'data' not in payload:
                 raise ValueError('Unexpected upstream response')
             data = payload['data']
+            if isinstance(data, dict):
+                data['_fetchedAt'] = datetime.now(MOSCOW).isoformat()
             if len(cache) > 1500:
                 oldest = sorted(cache, key=lambda k: cache[k][0])[:300]
                 for old in oldest:
@@ -57,6 +67,27 @@ async def upstream(path, params=None, ttl=300):
             for old in list(locks):
                 if old != key and old not in cache and not locks[old].locked():
                     locks.pop(old, None)
+
+
+async def daily_refresh():
+    """Refresh requested schedules and directories daily at 18:00 Moscow, without browser reloads."""
+    while True:
+        now = datetime.now(MOSCOW)
+        target = now.replace(hour=18, minute=0, second=0, microsecond=0)
+        if target <= now:
+            target += timedelta(days=1)
+        await asyncio.sleep((target - now).total_seconds())
+        # Only fetch data used by visitors; do not crawl every university schedule.
+        keys = list(cache)
+        log.warning('Starting daily EIOS refresh at 18:00 Moscow: %s entries', len(keys))
+        try:
+            results = await asyncio.gather(
+                *(upstream(path, dict(params), ttl=0) for path, params in keys),
+                return_exceptions=True)
+            failed = sum(isinstance(result, BaseException) or result[1] for result in results)
+            log.warning('Daily EIOS refresh completed: %s entries, %s unavailable', len(keys), failed)
+        except Exception:
+            log.exception('Daily EIOS refresh failed; next daily refresh remains scheduled')
 
 
 def normalize(row):
@@ -110,4 +141,4 @@ async def schedule(kind: Literal['group', 'teacher', 'prepod'], id: int = Query(
     info = data.get('info') or {}
     return dict(lessons=rows, stale=stale, updated=info.get('dateUploadingRasp'),
                 source=BASE + f'/WebApp/#/Rasp/{"Group" if kind == "group" else "Prepod" if kind == "prepod" else "Teacher"}/{id}',
-                fetchedAt=datetime.now().isoformat())
+                fetchedAt=data.get('_fetchedAt'))
