@@ -108,3 +108,30 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .primary-stat>div>span,.primary-stat strong small { color:#d3edff; }
 .stats .stat:last-child { display:block; }
 @media(max-width:900px) { .stats { grid-template-columns:1fr; } .stats>.stat:not(.primary-stat) { display:none; } .refresh,.refresh-button { font-size:.875rem; } .sidebar-footer { font-size:.875rem; } .sidebar-footer small { font-size:.75rem; } }
+
+/* Handoff alignment for the agreed compact lesson-card view. Last in the cascade. */
+.picker-label,.debt-note-label { display:block; font-size:.875rem; line-height:1.5; color:#516880; }
+.picker-label { margin:10px 0 7px; }
+.debt-note-label { margin-top:8px; }
+.debt-note-label input { display:block; padding:6px 0 0; margin:0; color:#0c2c5b; }
+.lesson-card,.teacher-comparison,.debt,.schedule-panel,.profile-settings,.search-input,.refresh-button,.today-button,.overview-stat,.picker-results,.student-period-class+.student-period-class,.lesson-extra { border-color:#e7f0f7; }
+.lesson-card,.teacher-comparison { padding:10px 12px; background:white; }
+.teacher-only-period { background:#f7f8fa; }
+.teacher-only-period .lesson-kind,.lesson-kind,.comparison-badge,.comparison-count { background:#e7f0f7; color:#0c2c5b; }
+.teacher-only-period .lesson-kind { background:#d3edff; }
+.lesson-card h3,.comparison-heading strong,.schedule-toolbar-title { color:#0c2c5b; }
+.lesson-bottom,.lesson-time>span,.lesson-meta,.comparison-note,.comparison-class p,.comparison-class small,.comparison-class .room,.room,.lesson-extra>summary,.debt input::placeholder,.sidebar-help,.brand span,.group-profile span,.overview-stat>span,.overview-stat strong small,.eyebrow,.section-label,.sidebar-caption,.sidebar-footer,.sidebar-footer small,.content-footer,.disclaimer { color:#516880; }
+.comparison-note,.comparison-class p,.comparison-class small,.comparison-class .room,.lesson-time>span,.comparison-heading strong,.lesson-extra>summary { font-size:.875rem; }
+.comparison-heading a,.comparison-class a,.source-dates a,.services-back { color:#145c94; text-underline-offset:3px; }
+.lesson-extra>summary { color:#0c2c5b; }
+.lesson-extra>summary:focus-visible { outline:3px solid #0879cc; outline-offset:3px; }
+.search-input input { color:#0c2c5b; }
+.search-input input::placeholder { color:#516880; }
+.picker-results button { color:#0c2c5b; }
+.picker-results button:hover { background:#d3edff; }
+.debt.done { opacity:1; }
+.debt.done .debt-head strong { color:#516880; }
+@media(max-width:480px) {
+  .lesson-card,.teacher-comparison { padding:10px; }
+  .comparison-heading strong,.comparison-class p,.comparison-class small,.comparison-note,.comparison-class .room { font-size:.875rem; }
+}
