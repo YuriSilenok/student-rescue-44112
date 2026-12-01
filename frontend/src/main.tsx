@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, ExternalLink, GraduationCap, LoaderCircle, MapPin, Plus, RefreshCw, Search, Settings2, Trash2, Users, X, WifiOff, ArrowUpRight, HeartHandshake, BookOpen, Menu } from 'lucide-react';
-import { combinedSchedule, freeSegments, type CombinedPeriod, type Debt, type Lesson, type Schedule } from './planner';
+import { combinedSchedule, type CombinedPeriod, type Debt, type Lesson, type Schedule } from './planner';
 import './style.css';
 import './comparison.css';
 import './compact.css';
@@ -42,15 +42,12 @@ function TeacherComparison({period,teachers,debts}:{period:CombinedPeriod;teache
 }
 
 function CombinedTimeline({periods,teachers,debts}:{periods:CombinedPeriod[];teachers:Record<number,Schedule>;debts:Debt[]}){
-  const active=debts.filter(d=>!d.done);
-  if(!periods.length&&active.some(d=>!teachers[d.id]))return <div className="empty-state"><WifiOff size={30}/><h3>Не удалось получить данные преподавателей</h3><p>Повторите запрос кнопкой «Обновить». Отсутствие данных не означает свободное время.</p></div>;
-  if(!periods.length)return <div className="empty-state"><CalendarDays size={32}/><h3>На этот день занятий нет</h3><p>В успешно загруженных расписаниях занятия не найдены.</p></div>;
-  return <div className="comparison-scroll" role="region" aria-label="Совместное расписание на выбранный день" tabIndex={0}><table className="day-comparison"><thead><tr><th scope="col">Время, МСК</th><th scope="col">Подгруппа</th>{active.map(d=><th scope="col" key={d.id}>{d.name}</th>)}<th scope="col">Возможность</th></tr></thead><tbody>{periods.map(period=>{
-    const start=mins(period.start),end=mins(period.end);
-    const entries=active.map(teacher=>({teacher,schedule:teachers[teacher.id],lessons:(teachers[teacher.id]?.lessons||[]).filter(l=>l.date===period.date&&mins(l.start)<end&&mins(l.end)>start)}));
-    const canApproach=entries.filter(item=>item.lessons.length&&freeSegments(start,end,period.own,period.date).length>0);
-    return <tr key={period.start+'|'+period.end}><th scope="row">{time(period.start)}–{time(period.end)}</th><td>{period.own.length?period.own.map((lesson,i)=><div className="grid-lesson" key={i}><strong>{lesson.title}</strong><span>{lesson.teacher}</span><span>Аудитория занятия: {lesson.room||'не указана'}</span>{lesson.changed&&<span className="status-tag">Замена</span>}{lesson.subgroupUnknown&&<span className="small-error">Уточните подгруппу в ЭИОС</span>}</div>):<span className="status-tag">Нет занятия</span>}</td>{entries.map(({teacher,schedule,lessons})=><td key={teacher.id}>{!schedule?<span className="status-tag unknown">Не удалось получить данные</span>:lessons.length?lessons.map((l,i)=><div className="grid-lesson" key={i}><strong>{l.title}</strong><span>{l.group}</span><span>Аудитория занятия: {l.room||'не указана'}</span><a href={teacherSource(teacher)} target="_blank" rel="noreferrer">Расписание в ЭИОС</a></div>):<span className="status-tag">Нет занятия</span>}</td>)}<td>{!active.length?'Выберите преподавателей':canApproach.length?<><span className="status-tag good">Можно подойти</span><p>{canApproach.map(e=>e.teacher.name).join('; ')}</p><small>Согласуйте визит заранее</small></>:entries.some(e=>e.lessons.length)&&period.own.length?<span className="status-tag busy">Совпадение</span>:entries.some(e=>!e.schedule)?<span className="status-tag unknown">Не удалось получить данные</span>:<span className="status-tag">Согласовать время и место</span>}</td></tr>;
-  })}</tbody></table></div>;
+  if(!periods.length&&debts.some(d=>!d.done&&!teachers[d.id]))return <div className="empty-state"><WifiOff size={30}/><h3>Не удалось получить данные преподавателей</h3><p>Повторите запрос кнопкой «Обновить».</p></div>;
+  if(!periods.length)return <div className="empty-state"><CalendarDays size={32}/><h3>На этот день занятий нет</h3><p>В загруженных расписаниях вашей группы и выбранных преподавателей пары не найдены.</p></div>;
+  return <div className="timeline">{periods.map(period=><article className="lesson-row" key={period.start+'|'+period.end}><div className="lesson-time"><strong>{time(period.start)}</strong><span>{time(period.end)}</span></div><div className="timeline-track"><span/></div><div className={`lesson-card ${period.own.length?'':'teacher-only-period'}`}>
+    {period.own.length?period.own.map((lesson,i)=><div className="student-period-class" key={`${lesson.id}-${i}`}><div className="lesson-meta"><span className={`lesson-kind ${lesson.title.startsWith('лек')?'lecture':''}`}>{lesson.title.startsWith('лек')?'Лекция':lesson.title.startsWith('лаб')?'Лабораторная':'Практика'}</span>{lesson.subgroups.length>0&&<span>{lesson.subgroups.join(', ')} подгруппа</span>}{lesson.changed&&<span className="changed">Замена</span>}{(lesson.start!==period.start||lesson.end!==period.end)&&<span>{time(lesson.start)}–{time(lesson.end)}</span>}</div><h3>{lesson.title.replace(/^(лек|лаб|пр)\s+/,'').replace(/,?\s*п\/г\s*\d+/g,'')}</h3><div className="lesson-bottom"><span><Users size={15}/>{lesson.teacher||'Преподаватель не указан'}</span><span><MapPin size={15}/>{lesson.room||'Аудитория не указана'}</span></div>{lesson.subgroupUnknown&&<p className="small-error">Уточните подгруппу в исходном расписании: {lesson.title}</p>}</div>):<><div className="lesson-meta"><span className="lesson-kind lecture">У вас нет пары</span></div></>}
+    <TeacherComparison period={period} teachers={teachers} debts={debts}/>
+  </div></article>)}</div>;
 }
 
 function Picker({items,placeholder,onPick}:{items:Person[];placeholder:string;onPick:(p:Person)=>void}){
