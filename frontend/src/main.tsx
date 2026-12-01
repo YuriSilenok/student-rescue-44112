@@ -5,6 +5,7 @@ import { combinedSchedule, freeSegments, teacherGaps, teachingPeriods, type Comb
 import './style.css';
 import './comparison.css';
 import './compact.css';
+import './theme.css';
 
 type Person = { id:number; name:string; idFromRasp?:boolean };
 type Catalog = { year:string; years:string[]; groups:Person[]; teachers:Person[]; stale:boolean };

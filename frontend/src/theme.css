@@ -1,0 +1,45 @@
+/* Palette taken from https://itschool.kosgos.ru/: sky, navy and pale blue. */
+:root {
+  --brand-sky: #0d94f5;
+  --brand-navy: #0c2c5b;
+  --brand-pale: #d3edff;
+  --brand-mist: #e7f0f7;
+  --green: var(--brand-navy);
+  --lime: var(--brand-pale);
+  --muted: #546f89;
+  --line: #dce7f0;
+  color: var(--brand-navy);
+  background: #f7f8fa;
+}
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, summary:focus-visible {
+  outline-color: var(--brand-sky);
+}
+.brand-mark { background: var(--brand-sky); color: #fff; }
+nav > button.active { background: var(--brand-pale); color: var(--brand-navy); }
+nav > button:hover { background: var(--brand-mist); }
+.nav-count, .comparison-count, .view-tabs button span {
+  background: var(--brand-pale); color: var(--brand-navy);
+}
+.overview-primary { background: var(--brand-navy); color: #fff; }
+.overview-primary span:not(.overview-decoration), .overview-primary small { color: var(--brand-pale); }
+.overview-icon { color: #fff; background: #0d94f52b; border-color: #ffffff30; }
+.week-strip button.chosen { background: var(--brand-sky); color: var(--brand-navy); }
+.week-strip button.chosen .has-lessons { background: var(--brand-navy); }
+.week-strip button.is-today:not(.chosen) > strong { color: #076bb5; }
+.primary-button { background: var(--brand-navy); color: #fff; }
+.primary-button:hover { background: #164978; }
+.group-icon, .op-avatar, .window-icon { background: var(--brand-pale); color: #076bb5; }
+.teacher-only-period, .teacher-window.shared-window, .opportunity {
+  background: #f0f8ff; border-color: #b7dcf7;
+}
+.shared-time, .comparison-gap { background: var(--brand-pale); color: var(--brand-navy); }
+.shared-time.no-shared-time { background: #f4ede7; color: #82654b; }
+.teacher-comparison { background: #f7fbff; border-color: #d5e7f4; }
+.lesson-extra > summary, .comparison-class .room, .room,
+.window-time, .window-rooms strong, .green-text { color: #076bb5; }
+.lesson-kind { background: #e7f0f7; color: #244c72; }
+.lesson-kind.lecture, .comparison-badge { background: var(--brand-pale); color: #0c2c5b; }
+.source-dot, .footer-dot { background: var(--brand-sky); }
+.debt.done .debt-check { background: #076bb5; border-color: #076bb5; }
+.lesson-meta .changed { background: #fff0e9; color: #9c412b; padding: 2px 5px; border-radius: 4px; }
